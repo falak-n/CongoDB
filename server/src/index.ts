@@ -1,11 +1,17 @@
 import express from "express";
 import cors from "cors";
+import path from "path";
+import { fileURLToPath } from "url";
 import { env } from "./env.js";
 import { closeDriver } from "./db.js";
 import { NotFoundError } from "./queries.js";
 import { healthRouter } from "./routes/health.js";
 import { rolesRouter } from "./routes/roles.js";
 import { pathsRouter } from "./routes/paths.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+// server/dist/index.js -> ../../client/dist
+const clientDistPath = path.resolve(__dirname, "../../client/dist");
 
 const app = express();
 
@@ -15,6 +21,15 @@ app.use(express.json());
 app.use("/api/health", healthRouter);
 app.use("/api/roles", rolesRouter);
 app.use("/api/path", pathsRouter);
+
+// Serve the built React app
+app.use(express.static(clientDistPath));
+
+// SPA fallback: any non-API route returns index.html so client-side
+// routing (if any) and direct URL loads both work.
+app.get(/^(?!\/api).*/, (_req, res) => {
+  res.sendFile(path.join(clientDistPath, "index.html"));
+});
 
 app.use(
   (

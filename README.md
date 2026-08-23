@@ -207,9 +207,5 @@ npm run dev
 2. Set root directory to `client`
 3. Add environment variable: `VITE_API_URL=https://your-api.onrender.com`
 
-## Screenshots
 
-> Add screenshots to `docs/screenshot.png` after running the app locally.
-
-## License
 
